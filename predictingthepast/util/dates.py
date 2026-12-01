@@ -45,28 +45,27 @@ def date_range_to_dist(
     date_bins,
     return_logits=True,
 ):
-  """Converts a date range to a uniform distribution."""
+  """Converts an inclusive date range to a year-exact uniform distribution."""
   dist = np.zeros(date_bins)
 
   if (
-      date_min_cur
-      and date_max_cur
+      date_min_cur is not None
+      and date_max_cur is not None
       and date_min_cur >= date_min
       and date_max_cur < date_max
       and date_min_cur <= date_max_cur
   ):
-    date_min_cur_bin = date_to_bin(
-        date_min_cur, date_min, date_max, date_interval, date_bins
+    years = np.arange(int(date_min_cur), int(date_max_cur) + 1)
+    bins = np.minimum(
+        np.digitize(
+            years,
+            list(range(date_min + date_interval, date_max, date_interval)),
+        ),
+        date_bins - 1,
     )
-    date_max_cur_bin = date_to_bin(
-        date_max_cur, date_min, date_max, date_interval, date_bins
-    )
+    np.add.at(dist, bins, 1.0 / len(years))
   else:
-    date_min_cur_bin = date_bins - 1
-    date_max_cur_bin = date_bins - 1
-
-  date_bins_cur = date_max_cur_bin - date_min_cur_bin + 1
-  dist[date_min_cur_bin : date_max_cur_bin + 1] = 1.0 / date_bins_cur
+    dist[date_bins - 1] = 1.0
 
   if return_logits:
     eps = 1e-6

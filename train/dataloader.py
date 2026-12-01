@@ -461,8 +461,8 @@ def generate_sample(
 
   # Dates
   if (
-      sample['date_min']
-      and sample['date_max']
+      sample['date_min'] is not None
+      and sample['date_max'] is not None
       and int(sample['date_min']) <= int(sample['date_max'])
       and int(sample['date_min']) >= config.date_min
       and int(sample['date_max']) < config.date_max
