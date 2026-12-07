@@ -34,6 +34,7 @@ setuptools.setup(
     long_description_content_type='text/markdown',
     packages=setuptools.find_packages(exclude=('train',)),
     package_data={'': ['*.txt']},
+    python_requires='>=3.11',
     install_requires=(here / 'requirements.txt').read_text().splitlines(),
     extras_require={
         'train': [

@@ -1,7 +1,7 @@
 absl-py>=2.2.0
-flax>=0.10.4
-jax>=0.4.35
-jaxlib>=0.4.35
+flax>=0.12.7
+jax>=0.10.0
+jaxlib>=0.10.0
 ml-collections>=1.0.0
 numpy>=2.2.4
 pillow>=10.3.0
