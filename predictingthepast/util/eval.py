@@ -506,7 +506,7 @@ def sequential_restoration_saliency(
   Args:
     text_history: A list of strings representing the sequence of predicted
       texts. text_history[0] is the initial state, text_history[-1] is the
-      final. These strings should be user-visible, without SOS/EOS or padding.
+      final. Each string must start with alphabet.sos and have no padding.
     forward: The model's forward pass function.
     params: The model parameters.
     alphabet: The Alphabet object.
@@ -519,8 +519,15 @@ def sequential_restoration_saliency(
     return
 
   for i in range(len(text_history) - 1):
-    text_str_prev_user = text_history[i]  # User-visible string, no SOS
-    text_str_curr_user = text_history[i + 1]  # User-visible string, no SOS
+    text_str_prev_user = text_history[i]
+    text_str_curr_user = text_history[i + 1]
+    if not text_str_prev_user.startswith(
+        alphabet.sos
+    ) or not text_str_curr_user.startswith(alphabet.sos):
+      raise ValueError(
+          'text_history entries must start with alphabet.sos'
+          f' ({alphabet.sos!r}).'
+      )
 
     # Determine the changed character and its position in text_str_curr_user
     pred_char_pos_in_curr_user = -1
@@ -550,14 +557,12 @@ def sequential_restoration_saliency(
     pred_char_idx_for_loss = alphabet.char2idx[char_at_pred_pos]
 
     # Prepare model inputs based on text_str_curr_user.
-    # util_text.text_to_idx adds SOS.
-    # text_char_model_input is text_str_curr_user converted to indices, WITH SOS
+    # util_text.text_to_idx maps characters 1:1 without adding SOS, and
+    # text_str_curr_user already starts with alphabet.sos.
     text_char_model_input = util_text.text_to_idx(
         text_str_curr_user, alphabet
     ).reshape(1, -1)
-    # pred_char_pos_for_loss is index in text_char_model_input
-    # (accounts for SOS)
-    pred_char_pos_for_loss = pred_char_pos_in_curr_user + 1
+    pred_char_pos_for_loss = pred_char_pos_in_curr_user
 
     current_padding_model_input = jnp.where(text_char_model_input > 0, 1, 0)
     text_len_model_input = text_char_model_input.shape[1]
